@@ -1,79 +1,230 @@
+
 package com.example.popcornapp
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(
-   context,
+    context,
     DATABASE_NAME,
     null,
-    DATABASE_VERSION,
-    ) {
+    DATABASE_VERSION
+) {
+
     companion object {
+
         const val DATABASE_NAME = "popcornapp.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 4
+
+        // Tabla de usuarios
         private const val TABLE_USUARIOS = "usuarios"
         private const val COL_ID = "id"
         private const val COL_NOMBRE = "nombre"
         private const val COL_CORREO = "correo"
         private const val COL_PASSWORD = "password"
 
-    }
-    //Metodo parra crear la base de datos
-    override fun onCreate(db: SQLiteDatabase?) {
-        val crearTablaUsuarios ="""
+        // Tabla de favoritos
+        const val TABLE_FAVORITOS = "favoritos"
+
+        const val COL_FAVORITO_ID = "id"
+        const val COL_PELICULA_ID = "pelicula_id"
+        const val COL_NOMBRE_PELICULA = "nombre_pelicula"
+        const val COL_CALIFICACION = "calificacion"
+        const val COL_FECHA_PELICULA = "fecha_pelicula"
+        const val COL_SINOPSIS = "sinopsis"
+        const val IMAGEN_PELICULA = "imagen_pelicula"
+
+        // Crear tabla de usuarios
+        private const val CREATE_TABLE_USUARIOS = """
             CREATE TABLE $TABLE_USUARIOS (
-            $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            $COL_NOMBRE TEXT NOT NULL,
-            $COL_CORREO TEXT NOT NULL UNIQUE,
-            $COL_PASSWORD TEXT NOT NULL)
-            
-        """.trimIndent()
+                $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_NOMBRE TEXT NOT NULL,
+                $COL_CORREO TEXT NOT NULL UNIQUE,
+                $COL_PASSWORD TEXT NOT NULL
+            )
+        """
 
-        db?.execSQL(crearTablaUsuarios)
-
+        // Crear tabla de favoritos
+        private const val CREATE_TABLE_FAVORITOS = """
+            CREATE TABLE $TABLE_FAVORITOS (
+                $COL_FAVORITO_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_PELICULA_ID INTEGER UNIQUE NOT NULL,
+                $IMAGEN_PELICULA TEXT,
+                $COL_NOMBRE_PELICULA TEXT NOT NULL,
+                $COL_CALIFICACION TEXT NOT NULL,
+                $COL_FECHA_PELICULA TEXT,
+                $COL_SINOPSIS TEXT NOT NULL
+            )
+        """
     }
 
-    override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
+    // Método para crear la base de datos
+    override fun onCreate(db: SQLiteDatabase) {
 
-        db?.execSQL("DROP TABLE IF EXISTS $TABLE_USUARIOS")
-        onCreate(db)
+        db.execSQL(CREATE_TABLE_USUARIOS)
+        db.execSQL(CREATE_TABLE_FAVORITOS)
     }
 
-    fun registrarUsuario(nombre: String, correo: String, password: String):Boolean {
+    // Método para actualizar la base de datos
+    override fun onUpgrade(
+        db: SQLiteDatabase,
+        oldVersion: Int,
+        newVersion: Int
+    ) {
 
-       val db = writableDatabase
-        val datos = ContentValues().apply {
-            put(COL_NOMBRE, nombre)
-            put(COL_CORREO, correo)
-            put(COL_PASSWORD, password)
+        if (oldVersion < 4) {
+
+            // Recrear la tabla de favoritos
+            db.execSQL("DROP TABLE IF EXISTS $TABLE_FAVORITOS")
+            db.execSQL(CREATE_TABLE_FAVORITOS)
         }
-
-        val resultado = db.insert(TABLE_USUARIOS, null, datos)
-        db.close()
-       return resultado != -1L
-
     }
-    //metodo para consultar usuario
-    fun iniciarSesion(correo: String, password: String):Boolean {
+
+    // Registrar usuario
+    fun registrarUsuario(
+        nombre: String,
+        correo: String,
+        password: String
+    ): Boolean {
+
+        val db = writableDatabase
+
+        return try {
+
+            val datos = ContentValues().apply {
+                put(COL_NOMBRE, nombre)
+                put(COL_CORREO, correo)
+                put(COL_PASSWORD, password)
+            }
+
+            val resultado = db.insert(
+                TABLE_USUARIOS,
+                null,
+                datos
+            )
+
+            resultado != -1L
+
+        } finally {
+            db.close()
+        }
+    }
+
+    // Consultar usuario e iniciar sesión
+    fun iniciarSesion(
+        correo: String,
+        password: String
+    ): Boolean {
+
         val db = readableDatabase
-        val query_query = """
-            SELECT * FROM $TABLE_USUARIOS
-            WHERE $COL_CORREO = ?
-            AND $COL_PASSWORD = ?
-        """.trimIndent()
 
-        //Crear cursor para correr la informacion
-        val cursor = db.rawQuery(
-            query_query,
-            arrayOf(correo, password)
-        )
+        return try {
 
-        val usuarioEncontrado = cursor.count > 0
-        cursor.close()
-        db.close()
-        return usuarioEncontrado
+            val consulta = """
+                SELECT * FROM $TABLE_USUARIOS
+                WHERE $COL_CORREO = ?
+                AND $COL_PASSWORD = ?
+            """.trimIndent()
+
+            val cursor = db.rawQuery(
+                consulta,
+                arrayOf(correo, password)
+            )
+
+            cursor.use {
+                it.count > 0
+            }
+
+        } finally {
+            db.close()
+        }
+    }
+
+    // Guardar película favorita
+    fun guardarAlbumFavorito(
+        peliculaID: Long,
+        nombrePelicula: String,
+        calificacion: String,
+        fecha: String,
+        sinopsis: String,
+        imagen: String
+    ): Boolean {
+
+        val db = writableDatabase
+
+        return try {
+
+            val datos = ContentValues().apply {
+                put(COL_PELICULA_ID, peliculaID)
+                put(COL_NOMBRE_PELICULA, nombrePelicula)
+                put(COL_CALIFICACION, calificacion)
+                put(COL_FECHA_PELICULA, fecha)
+                put(COL_SINOPSIS, sinopsis)
+                put(IMAGEN_PELICULA, imagen)
+            }
+
+            val resultado = db.insertWithOnConflict(
+                TABLE_FAVORITOS,
+                null,
+                datos,
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
+
+            resultado != -1L
+
+        } finally {
+            db.close()
+        }
+    }
+
+    // Eliminar película favorita
+    fun eliminarPeliculaFavorito(
+        peliculaID: Long
+    ): Boolean {
+
+        val db = writableDatabase
+
+        return try {
+
+            val filasAfectadas = db.delete(
+                TABLE_FAVORITOS,
+                "$COL_PELICULA_ID = ?",
+                arrayOf(peliculaID.toString())
+            )
+
+            filasAfectadas > 0
+
+        } finally {
+            db.close()
+        }
+    }
+
+    // Verificar si una película ya es favorita
+    fun existePeliculaFavorito(
+        peliculaID: Long
+    ): Boolean {
+
+        val db = readableDatabase
+
+        return try {
+
+            val cursor = db.rawQuery(
+                """
+                SELECT $COL_FAVORITO_ID
+                FROM $TABLE_FAVORITOS
+                WHERE $COL_PELICULA_ID = ?
+                """.trimIndent(),
+                arrayOf(peliculaID.toString())
+            )
+
+            cursor.use {
+                it.moveToFirst()
+            }
+
+        } finally {
+            db.close()
+        }
     }
 }
-
