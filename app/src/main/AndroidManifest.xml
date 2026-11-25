@@ -12,6 +12,9 @@
             android:supportsRtl="true"
             android:theme="@style/Theme.PopCornApp">
         <activity
+                android:name=".FavoritesActivity"
+                android:exported="false"/>
+        <activity
                 android:name=".FavoritosActivity"
                 android:exported="false"/>
         <activity

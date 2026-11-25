@@ -51,7 +51,6 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
     // Firebase
-    // Firebase Authentication y Google Sign-In
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")

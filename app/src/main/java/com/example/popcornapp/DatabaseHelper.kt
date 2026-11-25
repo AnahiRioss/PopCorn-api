@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.example.popcornapp.modelo.PeliculaFavorito
 
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(
     context,
@@ -227,4 +228,56 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
             db.close()
         }
     }
+
+
+    //metodo pra acceder a la tabla favoritos
+
+    fun obtenerPeliculasFavorito(): List<PeliculaFavorito> {
+
+        val listaFavorito = mutableListOf<PeliculaFavorito>()
+
+        val db = readableDatabase
+
+        val query_sql = """
+        SELECT
+            $COL_PELICULA_ID,
+            $COL_NOMBRE_PELICULA,
+            $COL_CALIFICACION,
+            $COL_FECHA_PELICULA,
+            $COL_SINOPSIS,
+            $IMAGEN_PELICULA
+        FROM $TABLE_FAVORITOS
+        ORDER BY $COL_FAVORITO_ID DESC
+    """.trimIndent()
+
+        val cursor = db.rawQuery(query_sql, null)
+
+        // Verificar si existen registros
+        if (cursor.moveToFirst()) {
+
+            do {
+
+                // Obtener la información de cada película
+                val pelicula = PeliculaFavorito(
+                    peliculaId = cursor.getLong(0),
+                    nombrePelicula = cursor.getString(1) ?: "Película desconocida",
+                    calificacion = cursor.getString(2) ?: "Calificación desconocida",
+                    fecha = cursor.getString(3) ?: "Sin fecha",
+                    sinopsis = cursor.getString(4) ?: "Sinopsis desconocida",
+                    imagen = cursor.getString(5) ?: ""
+                )
+
+                // Agregar película a la lista
+                listaFavorito.add(pelicula)
+
+            } while (cursor.moveToNext())
+
+        }
+
+        cursor.close()
+        db.close()
+
+        return listaFavorito
+    }
+
 }
