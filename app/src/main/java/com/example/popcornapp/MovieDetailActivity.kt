@@ -1,23 +1,47 @@
 
 package com.example.popcornapp
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
-class MovieDetailActivity : AppCompatActivity() {
+class MovieDetailActivity : AppCompatActivity(), SensorEventListener {
+
+    // Notificaciones
+    companion object {
+
+        private const val CANAL_ID = "canal_general"
+        private const val NOTIFICACION_ID = 1
+        private const val CODIGO_PERMISO = 100
+
+    }
 
     private lateinit var imgDetallePelicula: ImageView
     private lateinit var tvNombrePelicula: TextView
     private lateinit var tvCalificacionPelicula: TextView
     private lateinit var tvFechaPelicula: TextView
+    private lateinit var tvTituloSinopsis: TextView
     private lateinit var tvSinopsisPelicula: TextView
     private lateinit var tvIdPelicula: TextView
     private lateinit var btnFavorito: ImageButton
@@ -26,11 +50,19 @@ class MovieDetailActivity : AppCompatActivity() {
 
     private var peliculaFavorita = false
 
+    // Sensor de luz
+    private lateinit var sensorManager: SensorManager
+    private var sensorLuz: Sensor? = null
+    private lateinit var layoutPrincipal: View
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContentView(R.layout.activity_movie_detail)
+
+        // Hacer transparente la barra de estado
+        window.statusBarColor = Color.TRANSPARENT
 
         // Inicializar base de datos
         dbHelper = DatabaseHelper(this)
@@ -40,12 +72,28 @@ class MovieDetailActivity : AppCompatActivity() {
         tvNombrePelicula = findViewById(R.id.tvNombrePelicula)
         tvCalificacionPelicula = findViewById(R.id.tvCalificacionPelicula)
         tvFechaPelicula = findViewById(R.id.tvFechaPelicula)
+        tvTituloSinopsis = findViewById(R.id.tvTituloSinopsis)
         tvSinopsisPelicula = findViewById(R.id.tvSinopsisPelicula)
         tvIdPelicula = findViewById(R.id.tvIdPelicula)
         btnFavorito = findViewById(R.id.btnFavorito)
 
-        mostrarInformacionPelicula()
+        // Inicializar sensor de luz
+        layoutPrincipal = findViewById(R.id.main)
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        sensorLuz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
 
+        if (sensorLuz == null) {
+            Toast.makeText(
+                this,
+                "El dispositivo no cuenta con sensor de luz",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+        mostrarInformacionPelicula()
+        crearCanalNoti()
+
+        // Ajustar los espacios de la pantalla
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { v, insets ->
@@ -56,7 +104,7 @@ class MovieDetailActivity : AppCompatActivity() {
 
             v.setPadding(
                 systemBars.left,
-                systemBars.top,
+                0,
                 systemBars.right,
                 systemBars.bottom
             )
@@ -175,6 +223,8 @@ class MovieDetailActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
 
+                    mostrarNotificaciones()
+
                 } else {
 
                     Toast.makeText(
@@ -200,11 +250,131 @@ class MovieDetailActivity : AppCompatActivity() {
         }
     }
 
+    // Detectar cambios en el sensor de luz
+    override fun onSensorChanged(event: SensorEvent) {
+
+        if (event.sensor.type == Sensor.TYPE_LIGHT) {
+
+            val luz = event.values[0]
+
+            if (luz < 50) {
+
+                // Modo oscuro
+                layoutPrincipal.setBackgroundColor(Color.BLACK)
+
+                tvNombrePelicula.setTextColor(Color.WHITE)
+                tvCalificacionPelicula.setTextColor(Color.WHITE)
+                tvFechaPelicula.setTextColor(Color.WHITE)
+                tvTituloSinopsis.setTextColor(Color.WHITE)
+                tvSinopsisPelicula.setTextColor(Color.WHITE)
+                tvIdPelicula.setTextColor(Color.WHITE)
+
+            } else if (luz > 500) {
+
+                // Modo claro
+                layoutPrincipal.setBackgroundColor(Color.WHITE)
+
+                tvNombrePelicula.setTextColor(Color.BLACK)
+                tvCalificacionPelicula.setTextColor(Color.BLACK)
+                tvFechaPelicula.setTextColor(Color.BLACK)
+                tvTituloSinopsis.setTextColor(Color.BLACK)
+                tvSinopsisPelicula.setTextColor(Color.BLACK)
+                tvIdPelicula.setTextColor(Color.BLACK)
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
+    }
+
+    // Activar sensor
+    override fun onResume() {
+        super.onResume()
+
+        sensorLuz?.let {
+            sensorManager.registerListener(
+                this,
+                it,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+    }
+
+    // Desactivar sensor
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
 
         if (::dbHelper.isInitialized) {
             dbHelper.close()
         }
+    }
+
+    // Método para crear el canal
+    private fun crearCanalNoti() {
+
+        // Verificar el SDK actual
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            // Crear el canal
+            val canal = NotificationChannel(
+                CANAL_ID,
+                "Notificaciones generales",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+
+            canal.description = "Canal para Notificaciones de Pelicula"
+
+            // Crear administrador de notificaciones
+            val adminNotificaciones =
+                getSystemService(NotificationManager::class.java)
+
+            adminNotificaciones.createNotificationChannel(canal)
+        }
+    }
+
+    // Método para crear la notificación
+    private fun mostrarNotificaciones() {
+
+        // Verificar el SDK que el usuario está ocupando
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+
+            // Preguntar al usuario por el permiso de notificación
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                CODIGO_PERMISO
+            )
+
+            Toast.makeText(
+                this,
+                "Autoriza el permiso y vuelve a intentar",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
+        // Crear la notificación
+        val notificacion = NotificationCompat.Builder(this, CANAL_ID)
+            .setSmallIcon(R.drawable.notificaciones)
+            .setContentTitle("PopCorn")
+            .setContentText("Una pelicula fue agregada a la BD")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(this)
+            .notify(NOTIFICACION_ID, notificacion)
+
     }
 }

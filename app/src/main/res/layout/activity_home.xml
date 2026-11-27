@@ -7,7 +7,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#101818"
-        android:padding="24dp"
+        android:padding="0dp"
         tools:context=".HomeActivity">
 
     <ScrollView
@@ -21,131 +21,116 @@
             app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- TEXTO PARA SABER EL ESTADO DE CARGA DEL API -->
+            <!-- Estado de carga -->
             <TextView
                     android:id="@+id/tvEstado"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="15dp"
+                    android:layout_marginHorizontal="16dp"
                     android:layout_marginTop="10dp"
                     android:textColor="@color/white"
                     android:text="Cargando"
-                    android:textSize="15sp"/>
+                    android:textSize="15sp" />
 
-
-            <!-- TÍTULO DEL GÉNERO / INICIO DE SECCION -->
-
+            <!-- Terror -->
             <TextView
-                    android:layout_marginTop="10dp"
                     android:id="@+id/tvGeneroTerror"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="15dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="10dp"
                     android:text="Terror"
                     android:textColor="@color/white"
                     android:textSize="25sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
-            <!-- SCROLLVIEW DEL GÉNERO -->
             <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:clipToPadding="false"
                     android:fillViewport="false"
-                    android:paddingStart="15dp"
-                    android:paddingEnd="15dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:scrollbars="none">
 
-                <!-- CONTENEDOR DEL GENERO -->
                 <LinearLayout
                         android:id="@+id/contenedorTerror"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"/>
+                        android:orientation="horizontal" />
 
             </HorizontalScrollView>
 
-
-            <!-- TÍTULO DEL GÉNERO / INICIO DE SECCION -->
-
+            <!-- Romance -->
             <TextView
-                    android:layout_marginTop="10dp"
                     android:id="@+id/tvGeneroRomance"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="15dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="10dp"
                     android:text="Romance"
                     android:textColor="@color/white"
                     android:textSize="25sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
-            <!-- SCROLLVIEW DEL GÉNERO -->
             <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:clipToPadding="false"
                     android:fillViewport="false"
-                    android:paddingStart="15dp"
-                    android:paddingEnd="15dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:scrollbars="none">
 
-                <!-- CONTENEDOR DEL GENERO -->
                 <LinearLayout
                         android:id="@+id/contenedorRomance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"/>
+                        android:orientation="horizontal" />
 
             </HorizontalScrollView>
 
-            <!-- TÍTULO DEL GÉNERO / INICIO DE SECCION -->
-
+            <!-- Comedia -->
             <TextView
-                    android:layout_marginTop="10dp"
                     android:id="@+id/tvGeneroComedia"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="15dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="10dp"
                     android:text="Comedia"
                     android:textColor="@color/white"
                     android:textSize="25sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
-            <!-- SCROLLVIEW DEL GÉNERO -->
             <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:clipToPadding="false"
                     android:fillViewport="false"
-                    android:paddingStart="15dp"
-                    android:paddingEnd="15dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:scrollbars="none">
 
-                <!-- CONTENEDOR DEL GENERO -->
                 <LinearLayout
                         android:id="@+id/contenedorComedia"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"/>
+                        android:orientation="horizontal" />
 
             </HorizontalScrollView>
-
-
 
         </LinearLayout>
 
     </ScrollView>
 
-
-
+    <!-- Navegación inferior -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigation"
             android:layout_width="0dp"
@@ -157,11 +142,6 @@
             app:menu="@menu/menu_bottom"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
-
-
-
-
-
+            app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
