@@ -23,6 +23,12 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
+import com.google.firebase.auth.FacebookAuthProvider
 
 
 class MainActivity : AppCompatActivity() {
@@ -36,6 +42,9 @@ class MainActivity : AppCompatActivity() {
     private  lateinit var auth : FirebaseAuth
     private lateinit var credentialManager: CredentialManager
     private lateinit var btnGoogle: ImageButton
+    private lateinit var btnFacebook: ImageButton
+    private lateinit var callbackManager: CallbackManager
+
 
 
 
@@ -58,14 +67,25 @@ class MainActivity : AppCompatActivity() {
         credentialManager = CredentialManager.create(this)
         btnGoogle = findViewById<ImageButton>(R.id.btnGoogle)
 
+        btnFacebook = findViewById(R.id.btnFacebook)
+        callbackManager = CallbackManager.Factory.create()
+
+        configurarFacebook()
+
+
         btnInicio.setOnClickListener {
             iniciarSesion();
         }
 
-
-
         btnGoogle.setOnClickListener {
             iniciarSesionGoogle()
+        }
+
+        btnFacebook.setOnClickListener {
+            LoginManager.getInstance().logInWithReadPermissions(
+                this,
+                listOf("email", "public_profile")
+            )
         }
 
 
@@ -75,6 +95,22 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+
+        super.onActivityResult(requestCode, resultCode, data)
+
+        callbackManager.onActivityResult(
+            requestCode,
+            resultCode,
+            data
+        )
 
     }
 
@@ -185,6 +221,90 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
+    }
+
+    // MÉTODO PARA CONFIGURAR FACEBOOK
+    private fun configurarFacebook() {
+
+        LoginManager.getInstance().registerCallback(
+            callbackManager,
+            object : FacebookCallback<LoginResult> {
+
+                override fun onSuccess(result: LoginResult) {
+
+                    autenticarFacebook(result.accessToken.token)
+
+                }
+
+                override fun onCancel() {
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Inicio de sesión cancelado",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                }
+
+                override fun onError(error: FacebookException) {
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Error al iniciar sesión con Facebook",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                }
+            }
+        )
+
+        btnFacebook.setOnClickListener {
+
+            LoginManager.getInstance().logInWithReadPermissions(
+                this,
+                listOf("email", "public_profile")
+            )
+
+        }
+    }
+
+
+    // MÉTODO PARA AUTENTICAR CON FACEBOOK EN FIREBASE
+    private fun autenticarFacebook(token: String) {
+
+        val credencialFirebase =
+            FacebookAuthProvider.getCredential(token)
+
+        auth.signInWithCredential(credencialFirebase)
+            .addOnCompleteListener(this) { inicio ->
+
+                if (inicio.isSuccessful) {
+
+                    val usuario = auth.currentUser
+
+                    Toast.makeText(
+                        this,
+                        "Bienvenido ${usuario?.displayName}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    val intent = Intent(this, HomeActivity::class.java)
+                    startActivity(intent)
+
+                    finish()
+
+                } else {
+
+                    Toast.makeText(
+                        this,
+                        "Error al validar con Facebook en Firebase",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                }
+
+            }
 
     }
 

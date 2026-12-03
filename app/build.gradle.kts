@@ -55,6 +55,9 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")
 
+    // Facebook SDK
+    implementation("com.facebook.android:facebook-login:latest.release")
+
     // Credential Manager
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
@@ -64,6 +67,7 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
 
     // Pruebas
     testImplementation("junit:junit:4.13.2")

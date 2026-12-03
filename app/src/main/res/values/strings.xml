@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">popCornApp</string>
+
+    <string name="facebook_app_id">1483023143226771</string>
+    <string name="facebook_client_token">f45a0e34937e033bfa6fb896c55bfe5b</string>
+    <string name="fb_login_protocol_scheme">fb1483023143226771</string>
 </resources>

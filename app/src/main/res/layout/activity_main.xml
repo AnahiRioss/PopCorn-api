@@ -111,15 +111,37 @@
           />
 
 
-          <ImageButton
-                  android:id="@+id/btnGoogle"
-                  android:layout_width="35dp"
-                  android:layout_height="35dp"
-                  android:padding="0dp"
-                  android:scaleType="centerInside"
-                  android:background="@drawable/bg_boton_circular"
-                  android:src="@drawable/img"/>
+          <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center"
+                  android:layout_marginTop="20dp">
 
+              <ImageButton
+                      android:id="@+id/btnGoogle"
+                      android:layout_width="55dp"
+                      android:layout_height="55dp"
+                      android:layout_marginStart="12dp"
+                      android:layout_marginEnd="12dp"
+                      android:src="@drawable/img"
+                      android:background="@android:color/transparent"
+                      android:scaleType="fitCenter"
+                      android:padding="3dp"
+                      android:contentDescription="Iniciar sesión con Google" />
+
+              <ImageButton
+                      android:id="@+id/btnFacebook"
+                      android:layout_width="55dp"
+                      android:layout_height="55dp"
+                      android:layout_marginStart="12dp"
+                      android:layout_marginEnd="12dp"
+                      android:src="@drawable/facebook"
+                      android:background="@android:color/transparent"
+                      android:scaleType="fitCenter"
+                      android:padding="0dp"
+                      android:contentDescription="Iniciar sesión con Facebook" />
+          </LinearLayout>
 
 
       </LinearLayout>
